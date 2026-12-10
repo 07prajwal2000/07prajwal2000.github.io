@@ -1,0 +1,641 @@
+---
+const companies = [
+  { name: "SRS Associates", role: "Software Engineer", span: "2024 → now", p: 0 },
+  { name: "Information Services Group", role: "Software Engineer", span: "2022 → 2024", p: 1 },
+  { name: "Gritbyte Labs", role: "Intern", span: "2022", p: 2 },
+];
+
+// viz: stream | table | cache | pods | code | graph
+const groups = [
+  { id: "lang", label: "runtime", color: "var(--http)", items: [
+    ["TypeScript", "code", "My first language. Fluxify's compiler, workers and UI are all TS."],
+    ["C#", "code", ".NET services and single-binary CLIs (todo-cli)."],
+    ["Go", "code", "Daemons that ship as one binary: memory, trackd."],
+    ["Bun", "code", "Fluxify's HTTP layer: Bun.serve plus a custom trie router."],
+    ["Python", "code", "Data and AI glue."],
+  ]},
+  { id: "msg", label: "messaging", color: "var(--kafka)", items: [
+    ["Kafka", "stream", "Market-signal ingestion and orchestration layers."],
+    ["NATS JetStream", "stream", "Fluxify's compile events, plus per-environment KV artifact buckets."],
+    ["RabbitMQ / SQS", "stream", "Covered by streamer, the multi-broker desktop GUI I built."],
+    ["AWS SNS · EventBridge", "stream", "Event-driven notification pipelines."],
+  ]},
+  { id: "data", label: "storage", color: "var(--sql)", items: [
+    ["PostgreSQL", "table", "JSONB, materialised views, pgvector."],
+    ["ClickHouse", "table", "Realtime P/L and market analytics."],
+    ["Redis / Valkey", "cache", "Pub/sub, per-user keyspaces, bloom filters, distributed semaphores."],
+    ["BigQuery · Spark", "table", "Batch analytics at scale."],
+  ]},
+  { id: "infra", label: "infra", color: "var(--infra)", items: [
+    ["Kubernetes", "pods", "Self-hosted bare-metal clusters."],
+    ["Docker", "pods", "Every service, every environment."],
+    ["AWS", "pods", "S3, SES, SNS, EventBridge, and more."],
+    ["CI/CD", "pods", "Pipelines that ship on every merge."],
+  ]},
+  { id: "ai", label: "agents", color: "var(--ai)", items: [
+    ["MCP", "graph", "MCP servers embedded in Fluxify, streamer and memory."],
+    ["LangGraph", "graph", "Multi-step agent workflows."],
+    ["AI SDK · RAG", "graph", "AI stock-news agent on pgvector."],
+    ["Claude Code", "graph", "Daily driver for agentic development."],
+  ]},
+  { id: "web", label: "edge", color: "var(--web)", items: [
+    ["React", "code", "Dashboards, editors, consoles."],
+    ["GraphQL", "graph", "Realtime dashboard APIs."],
+    ["REST / HTTP", "stream", "I build the thing that builds REST APIs."],
+  ]},
+];
+
+const workers = [
+  { name: "memory", lang: "Go", d: "Local long-term memory for AI agents: CLI, MCP server and dashboard in one binary.", url: "https://github.com/07prajwal2000/memory" },
+  { name: "streamer", lang: "TypeScript", d: "Desktop GUI for Kafka, Redpanda, NATS, RabbitMQ and SQS, with an embedded MCP server.", url: "https://github.com/07prajwal2000/streamer" },
+  { name: "trackd", lang: "Go", d: "Local-first workspace for issues, notes, files and coding-agent handoffs.", url: "https://github.com/07prajwal2000/trackd" },
+  { name: "dsemaphore", lang: "TypeScript", d: "Distributed counting semaphore for Node, like SemaphoreSlim. Works with Redis and Valkey.", url: "https://github.com/07prajwal2000/dsemaphore" },
+  { name: "ViewMD", lang: "TypeScript", d: "Fast, bloat-free client-side Markdown viewer and editor.", url: "https://github.com/07prajwal2000/ViewMD" },
+  { name: "todo-cli", lang: "C#", d: "Single-binary todo CLI backed by a Google Sheet, with JSON output for agents.", url: "https://github.com/07prajwal2000/todo-cli" },
+  { name: "terrain-editor", lang: "JavaScript", d: "Open-world browser driving game in Three.js and Rapier, with a procedural city editor.", url: "https://github.com/07prajwal2000/terrain-editor" },
+];
+
+const hops = [
+  ["ingress", "#top"], ["broker", "#broker"], ["services", "#skills"], ["fluxify", "#fluxify"], ["workers", "#workers"], ["response", "#response"],
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prajwal Aradhya: backend & fullstack engineer</title>
+  <meta name="description" content="Backend and fullstack engineer. Distributed systems, event streaming, and Fluxify, a visual REST API platform." />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="canonical" href="https://07prajwal.github.io/" />
+  <meta name="theme-color" content="#07090d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- the wire: packet position = scroll progress -->
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-line"><div class="rail-fill"></div></div>
+    <div class="packet"><span class="packet-label">GET /prajwal</span></div>
+    {hops.map(([n, h]) => <a class="hop" href={h} data-hop={h}><i></i><span>{n}</span></a>)}
+  </nav>
+
+  <button class="cmd-hint" type="button" aria-label="Open command bar"><kbd>/</kbd> command</button>
+
+  <main>
+    <!-- 01 INGRESS -->
+    <section id="top" class="hero">
+      <div class="req mono">
+        <div class="typed" data-text="GET /prajwal HTTP/2"></div>
+        <div class="hdrs">
+          <span>host: <b>07prajwal2000.dev</b></span>
+          <span>accept: <b>application/engineer</b></span>
+        </div>
+      </div>
+      <div class="res">
+        <div class="mono status"><span class="ok">200 OK</span><span class="dim">· x-served-by: bun · latency: <b class="lat">3ms</b></span></div>
+        <h1>Prajwal<br /><em>Aradhya</em></h1>
+        <p class="lede">Backend and fullstack engineer with 4+ years building <span class="hl-k">event pipelines</span>, <span class="hl-s">realtime data systems</span> and <span class="hl-h">developer platforms</span>. I care about the request path: what it touches, what it costs, and what breaks it.</p>
+        <div class="cta mono">
+          <a href="#fluxify" class="btn btn-solid">trace → fluxify</a>
+          <a href="https://github.com/07prajwal2000" class="btn" target="_blank" rel="noopener">github ↗</a>
+        </div>
+      </div>
+      <div class="scroll-cue mono">scroll to forward the packet ↓</div>
+    </section>
+
+    <!-- 02 BROKER -->
+    <section id="broker" class="sec">
+      <header class="sec-h"><span class="mono tag k">02 · broker</span><h2>topic: <em>career</em></h2><p class="mono dim">3 partitions · retention: forever</p></header>
+      <div class="topic">
+        {companies.map((c) => (
+          <div class="partition" style={`--i:${c.p}`}>
+            <div class="p-meta mono"><span class="dim">p{c.p}</span><span>{c.span}</span></div>
+            <div class="p-log">
+              <div class="p-name">{c.name}</div>
+              <div class="p-role mono dim">{c.role}</div>
+              <div class="msgs" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i style={`--d:${i * 0.9 + c.p * 0.4}s`}></i>)}</div>
+            </div>
+            <div class="p-off mono dim">offset {(3 - c.p) * 1024 + 7}</div>
+          </div>
+        ))}
+        <div class="consumer mono"><span class="dot"></span>consumer-group: <b>you</b> · lag 0</div>
+      </div>
+    </section>
+
+    <!-- 03 SERVICES / SKILLS -->
+    <section id="skills" class="sec">
+      <header class="sec-h"><span class="mono tag s">03 · services</span><h2>the <em>system</em> I run on</h2><p class="mono dim">hover or tap a node to inspect it live</p></header>
+      <div class="sys">
+        <svg class="wires" aria-hidden="true"></svg>
+        <div class="cols">
+          {groups.map((g) => (
+            <div class="col" data-g={g.id} style={`--c:${g.color}`}>
+              <div class="col-h mono">{g.label}</div>
+              {g.items.map(([n, v, d]) => (
+                <button class="node" type="button" data-viz={v} data-desc={d} data-name={n}><span class="led"></span>{n}</button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <aside class="inspect">
+          <div class="mono dim ins-h">inspect › <b class="ins-name">Kafka</b></div>
+          <canvas class="viz" width="520" height="180"></canvas>
+          <p class="ins-desc">Market-signal ingestion and orchestration layers.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 04 FLUXIFY -->
+    <section id="fluxify" class="sec flux">
+      <header class="sec-h">
+        <span class="mono tag h">04 · flagship</span>
+        <h2>Fluxify, <em>APIs drawn as graphs</em></h2>
+        <p class="sub">An open-source backend platform. Draw a REST endpoint as a graph, and a custom DAG compiler turns it into one optimized JS function. That function goes out over NATS KV to Bun workers, which route requests through a hand-written trie. An AI agent can build the same graphs from a prompt or an MCP client.</p>
+      </header>
+      <div class="flux-stats mono">
+        <div><b data-count="290">0</b>k<span>lines of TS</span></div>
+        <div><b data-count="37">0</b>%<span>of it tests</span></div>
+        <div><b data-count="1940">0</b><span>commits</span></div>
+        <div><b>0</b><span>frameworks in the hot path</span></div>
+      </div>
+      <div class="editor">
+        <div class="ed-bar mono"><span class="dots"><i></i><i></i><i></i></span>route: <b>GET /users/:id</b><span class="dim">· drag the nodes</span><button class="btn btn-solid compile" type="button">▶ compile</button></div>
+        <div class="canvas-wrap">
+          <svg class="edges" aria-hidden="true"></svg>
+          <div class="fnode" data-id="req" style="left:4%;top:38%"><span class="mono k-http">trigger</span>HTTP GET</div>
+          <div class="fnode" data-id="val" style="left:24%;top:14%"><span class="mono k-ai">guard</span>Validate params</div>
+          <div class="fnode" data-id="cache" style="left:24%;top:62%"><span class="mono k-kafka">cache</span>Valkey lookup</div>
+          <div class="fnode" data-id="db" style="left:48%;top:38%"><span class="mono k-sql">query</span>Postgres: users</div>
+          <div class="fnode" data-id="map" style="left:68%;top:14%"><span class="mono k-web">transform</span>Map → DTO</div>
+          <div class="fnode" data-id="res" style="left:80%;top:56%"><span class="mono k-http">respond</span>200 JSON</div>
+        </div>
+        <div class="pipeline mono">
+          {["parse DAG", "assemble blocks", "emit JS", "NATS KV · prod", "worker hot-swap", "trie match"].map((s) => <span class="stage">{s}</span>)}
+        </div>
+        <div class="out">
+          <pre class="code mono"><code>// press compile</code></pre>
+          <div class="trie mono">
+            <div class="dim">router.trie</div>
+            <div class="t" data-t="0">/</div>
+            <div class="t" data-t="1">└─ users</div>
+            <div class="t" data-t="2">&nbsp;&nbsp;&nbsp;└─ :id <span class="k-http">GET</span></div>
+            <div class="resp"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flux-links mono">
+        <a class="btn" href="https://github.com/fluxify-rest/Fluxify" target="_blank" rel="noopener">source ↗</a>
+        <a class="btn" href="https://fluxify.rest" target="_blank" rel="noopener">fluxify.rest ↗</a>
+        <span class="dim">Bun · TypeScript · PostgreSQL · Valkey · NATS · TanStack Start · xyflow</span>
+      </div>
+    </section>
+
+    <!-- 05 WORKERS -->
+    <section id="workers" class="sec">
+      <header class="sec-h"><span class="mono tag a">05 · workers</span><h2>open source, <em>running</em></h2><p class="mono dim">$ ps aux | grep 07prajwal2000</p></header>
+      <div class="ps mono">
+        <div class="ps-row ps-head"><span>PID</span><span>PROCESS</span><span>LANG</span><span class="hide-sm">COMMAND</span><span>STAT</span></div>
+        {workers.map((w, i) => (
+          <a class="ps-row" href={w.url} target="_blank" rel="noopener">
+            <span class="dim">{4100 + i * 37}</span><span class="pname">{w.name}</span><span class="dim">{w.lang}</span><span class="hide-sm desc">{w.d}</span><span class="run">● R</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 06 RESPONSE -->
+    <section id="response" class="sec end">
+      <div class="mono dim">HTTP/2 <span class="ok">200</span> · round trip: <b class="rtt">0.0s</b> · packets forwarded: <b class="pk">0</b></div>
+      <h2 class="big">Let's build something<br /><em>that stays up.</em></h2>
+      <div class="cta mono">
+        <a class="btn btn-solid" href="https://github.com/07prajwal2000" target="_blank" rel="noopener">github ↗</a>
+        <a class="btn" href="https://www.npmjs.com/~07prajwal2000" target="_blank" rel="noopener">npm ↗</a>
+        <a class="btn" href="https://github.com/fluxify-rest/Fluxify" target="_blank" rel="noopener">fluxify ↗</a>
+      </div>
+      <footer class="mono dim">connection: close · © {new Date().getFullYear()} Prajwal Aradhya</footer>
+    </section>
+  </main>
+
+  <dialog class="cmd">
+    <form method="dialog">
+      <input class="mono" placeholder="> goto broker · open fluxify · github" autocomplete="off" />
+      <ul class="mono"></ul>
+    </form>
+  </dialog>
+
+  <style is:global>
+    :root {
+      --bg: #07090d; --bg2: #0c1017; --line: #1a2230; --fg: #e8ecf2; --dim: #6b7688;
+      --http: #ffb547; --kafka: #5ef0c0; --sql: #7aa7ff; --infra: #c9a7ff; --ai: #ff7ab6; --web: #f2f27a;
+      --serif: "Instrument Serif", serif; --mono: "JetBrains Mono", monospace; --sans: "Inter Tight", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); overflow-x: hidden;
+      background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 48px 48px; background-attachment: fixed;
+    }
+    body::before { content: ""; position: fixed; inset: 0; background: radial-gradient(ellipse at 70% 0%, transparent, var(--bg) 70%); pointer-events: none; z-index: -0; }
+    main { position: relative; padding-left: 140px; }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: var(--mono); font-size: 13px; letter-spacing: .01em; }
+    .dim { color: var(--dim); }
+    em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+    .ok { color: var(--kafka); }
+    .k-http { color: var(--http); } .k-kafka { color: var(--kafka); } .k-sql { color: var(--sql); } .k-ai { color: var(--ai); } .k-web { color: var(--web); }
+    .btn { display: inline-flex; align-items: center; gap: .4em; padding: .7em 1.1em; border: 1px solid var(--line); background: var(--bg2); color: var(--fg); cursor: pointer; font: inherit; transition: border-color .2s, transform .2s; }
+    .btn:hover { border-color: var(--http); transform: translateY(-2px); }
+    .btn-solid { background: var(--http); color: #111; border-color: var(--http); font-weight: 700; }
+
+    /* rail */
+    .rail { position: fixed; left: 40px; top: 12vh; bottom: 12vh; width: 90px; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; }
+    .rail-line { position: absolute; left: 5px; top: 0; bottom: 0; width: 1px; background: var(--line); }
+    .rail-fill { width: 100%; height: 0; background: linear-gradient(var(--http), var(--kafka), var(--sql), var(--ai)); }
+    .hop { position: relative; display: flex; align-items: center; gap: 12px; font: 11px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .1em; }
+    .hop i { width: 11px; height: 11px; border: 1px solid var(--dim); background: var(--bg); transform: rotate(45deg); transition: .3s; }
+    .hop.on { color: var(--fg); } .hop.on i { background: var(--http); border-color: var(--http); box-shadow: 0 0 12px var(--http); }
+    .packet { position: absolute; left: 1px; top: 0; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff, 0 0 24px var(--http); z-index: 2; transition: top .08s linear; }
+    .packet-label { position: absolute; left: 18px; top: -7px; white-space: nowrap; font: 10px var(--mono); color: var(--http); opacity: 0; transition: opacity .3s; }
+    .rail.moving .packet-label { opacity: 1; }
+
+    .cmd-hint { position: fixed; right: 24px; top: 20px; z-index: 10; background: var(--bg2); border: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); padding: 6px 10px; cursor: pointer; }
+    kbd { border: 1px solid var(--dim); padding: 0 5px; color: var(--fg); }
+
+    /* hero */
+    .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 10vh 8vw 6vh 0; position: relative; }
+    .req { color: var(--http); margin-bottom: 4vh; }
+    .typed { font-size: 15px; min-height: 1.6em; }
+    .typed::after { content: "▍"; animation: blink 1s steps(1) infinite; }
+    .hdrs { display: flex; flex-direction: column; color: var(--dim); opacity: 0; transition: opacity .6s .2s; }
+    .hdrs b { color: var(--fg); font-weight: 400; }
+    .hero.ready .hdrs { opacity: 1; }
+    .res { opacity: 0; transform: translateY(20px); transition: 1s cubic-bezier(.2,.8,.2,1) .5s; }
+    .hero.ready .res { opacity: 1; transform: none; }
+    .status { display: flex; gap: 10px; margin-bottom: 16px; }
+    h1 { font: 400 clamp(64px, 13vw, 200px)/.86 var(--sans); letter-spacing: -.05em; }
+    h1 em { color: var(--http); letter-spacing: -.02em; }
+    .lede { max-width: 620px; margin-top: 32px; font-size: clamp(17px, 1.5vw, 20px); color: #b9c2d0; }
+    .hl-k { color: var(--kafka); } .hl-s { color: var(--sql); } .hl-h { color: var(--http); }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+    .scroll-cue { position: absolute; bottom: 4vh; color: var(--dim); animation: bob 2.4s ease-in-out infinite; }
+
+    /* sections */
+    .sec { padding: 18vh 8vw 10vh 0; }
+    .sec-h { margin-bottom: 56px; max-width: 820px; }
+    .tag { display: inline-block; padding: 3px 8px; border: 1px solid currentColor; margin-bottom: 18px; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
+    .tag.k { color: var(--kafka); } .tag.s { color: var(--sql); } .tag.h { color: var(--http); } .tag.a { color: var(--ai); }
+    h2 { font: 500 clamp(36px, 5vw, 68px)/1 var(--sans); letter-spacing: -.035em; margin-bottom: 12px; }
+    h2 em { color: var(--http); }
+    .sub { color: #b9c2d0; font-size: 18px; max-width: 760px; }
+    .reveal { opacity: 0; transform: translateY(30px); transition: 0.9s cubic-bezier(.2,.8,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* broker */
+    .topic { display: grid; gap: 14px; }
+    .partition { display: grid; grid-template-columns: 120px 1fr 120px; align-items: center; gap: 20px; }
+    .p-meta { display: flex; flex-direction: column; text-align: right; }
+    .p-log { position: relative; border: 1px solid var(--line); background: var(--bg2); padding: 22px 26px; overflow: hidden; transition: border-color .3s; }
+    .partition:hover .p-log { border-color: var(--kafka); }
+    .p-name { font: 500 clamp(22px, 2.6vw, 34px)/1.1 var(--sans); letter-spacing: -.02em; position: relative; z-index: 1; }
+    .p-role { position: relative; z-index: 1; }
+    .msgs i { position: absolute; top: 50%; left: -20px; width: 26px; height: 8px; margin-top: -4px; background: var(--kafka); opacity: .18; animation: flow 5.4s linear infinite; animation-delay: var(--d); }
+    .partition:hover .msgs i { opacity: .55; }
+    .consumer { margin-top: 10px; padding-left: 140px; color: var(--dim); }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--kafka); margin-right: 8px; box-shadow: 0 0 8px var(--kafka); animation: blink 1.4s infinite; }
+
+    /* skills */
+    .sys { display: grid; grid-template-columns: 1fr 340px; gap: 28px; position: relative; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 28px; position: relative; z-index: 1; }
+    .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .wires path { fill: none; stroke: var(--line); stroke-width: 1; }
+    .wires path.hot { stroke: var(--c, var(--http)); stroke-dasharray: 4 6; animation: dash 0.8s linear infinite; opacity: .9; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .col-h { color: var(--c); text-transform: uppercase; letter-spacing: .14em; font-size: 11px; margin-bottom: 4px; }
+    .node { display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px 14px; background: var(--bg2); border: 1px solid var(--line); color: var(--fg); font: 14px var(--sans); cursor: pointer; transition: .2s; }
+    .node:hover, .node.sel { border-color: var(--c); transform: translateX(4px); box-shadow: -4px 0 0 var(--c); }
+    .led { width: 6px; height: 6px; border-radius: 50%; background: var(--c); opacity: .5; }
+    .node.sel .led { opacity: 1; box-shadow: 0 0 8px var(--c); }
+    .inspect { position: sticky; top: 15vh; align-self: start; border: 1px solid var(--line); background: var(--bg2); padding: 18px; }
+    .ins-h b { color: var(--fg); }
+    .viz { width: 100%; height: auto; display: block; margin: 14px 0; background: #05070a; border: 1px solid var(--line); }
+    .ins-desc { color: #b9c2d0; font-size: 15px; min-height: 3em; }
+
+    /* fluxify */
+    .flux-stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); margin-bottom: 28px; }
+    .flux-stats div { padding: 22px; border-right: 1px solid var(--line); font-size: 14px; color: var(--http); }
+    .flux-stats div:last-child { border: 0; }
+    .flux-stats b { font: 500 44px/1 var(--sans); color: var(--fg); letter-spacing: -.03em; }
+    .flux-stats span { display: block; color: var(--dim); margin-top: 6px; font-size: 12px; }
+    .editor { border: 1px solid var(--line); background: #090c12; }
+    .ed-bar { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .ed-bar b { color: var(--http); font-weight: 500; }
+    .dots i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--line); margin-right: 5px; }
+    .compile { margin-left: auto; padding: .45em .9em; }
+    .canvas-wrap { position: relative; height: 380px; background-image: radial-gradient(#1c2533 1px, transparent 1px); background-size: 20px 20px; overflow: hidden; touch-action: none; }
+    .edges { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .edges path { fill: none; stroke: #2c3a50; stroke-width: 1.5; }
+    .edges path.live { stroke: var(--http); stroke-dasharray: 6 8; animation: dash .6s linear infinite; }
+    .edges circle { fill: var(--http); filter: drop-shadow(0 0 6px var(--http)); }
+    .fnode { position: absolute; min-width: 150px; padding: 10px 14px; background: var(--bg2); border: 1px solid #2c3a50; font: 500 14px var(--sans); cursor: grab; user-select: none; transition: border-color .2s, box-shadow .2s; }
+    .fnode span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 2px; }
+    .fnode:active { cursor: grabbing; }
+    .fnode.lit { border-color: var(--http); box-shadow: 0 0 0 1px var(--http), 0 0 30px -6px var(--http); }
+    .pipeline { display: flex; border-top: 1px solid var(--line); overflow-x: auto; }
+    .stage { flex: 1; padding: 10px 12px; color: var(--dim); border-right: 1px solid var(--line); white-space: nowrap; position: relative; transition: color .3s; font-size: 12px; }
+    .stage::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--http); transition: width .35s; }
+    .stage.done { color: var(--fg); } .stage.done::after { width: 100%; }
+    .out { display: grid; grid-template-columns: 1fr 280px; border-top: 1px solid var(--line); min-height: 240px; }
+    .code { padding: 18px; color: #b9c2d0; white-space: pre; overflow: auto; max-height: 320px; font-size: 12.5px; }
+    .code .kw { color: var(--ai); } .code .s { color: var(--kafka); } .code .c { color: var(--dim); } .code .f { color: var(--sql); }
+    .trie { padding: 18px; border-left: 1px solid var(--line); }
+    .t { opacity: .2; transition: .3s; } .t.on { opacity: 1; color: var(--http); }
+    .resp { margin-top: 18px; color: var(--kafka); white-space: pre; font-size: 12px; }
+    .flux-links { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+
+    /* workers */
+    .ps { border: 1px solid var(--line); background: var(--bg2); }
+    .ps-row { display: grid; grid-template-columns: 70px 160px 110px 1fr 60px; gap: 16px; padding: 14px 18px; border-bottom: 1px solid var(--line); align-items: center; transition: background .2s; }
+    .ps-row:last-child { border: 0; }
+    .ps-head { color: var(--dim); font-size: 11px; letter-spacing: .1em; }
+    a.ps-row:hover { background: #111824; }
+    a.ps-row:hover .pname { color: var(--http); }
+    .pname { font-weight: 700; color: var(--fg); }
+    .desc { color: #9aa5b6; font-family: var(--sans); font-size: 14px; }
+    .run { color: var(--kafka); }
+
+    .end { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
+    .big { font-size: clamp(44px, 7.5vw, 116px); margin: 24px 0 8px; }
+    .end footer { margin-top: 14vh; }
+
+    /* command bar */
+    .cmd { margin: 18vh auto auto; width: min(560px, 92vw); background: var(--bg2); border: 1px solid var(--http); color: var(--fg); padding: 0; }
+    .cmd::backdrop { background: #000a; backdrop-filter: blur(3px); }
+    .cmd input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--fg); padding: 16px; font-size: 15px; outline: none; }
+    .cmd ul { list-style: none; padding: 6px; max-height: 300px; overflow: auto; }
+    .cmd li { padding: 9px 12px; cursor: pointer; color: var(--dim); }
+    .cmd li.act { background: #151d2a; color: var(--fg); }
+
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes bob { 50% { transform: translateY(6px); } }
+    @keyframes flow { to { left: 110%; } }
+    @keyframes dash { to { stroke-dashoffset: -20; } }
+
+    @media (max-width: 1000px) {
+      main { padding-left: 24px; }
+      .rail { display: none; }
+      .sys { grid-template-columns: 1fr; }
+      .inspect { position: static; order: -1; }
+      .cols { grid-template-columns: repeat(2, 1fr); }
+      .wires { display: none; }
+      .out { grid-template-columns: 1fr; } .trie { border-left: 0; border-top: 1px solid var(--line); }
+      .flux-stats { grid-template-columns: repeat(2, 1fr); }
+      .flux-stats div:nth-child(2) { border-right: 0; } .flux-stats div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .partition { grid-template-columns: 1fr; gap: 6px; } .p-meta { flex-direction: row; gap: 12px; text-align: left; } .p-off { display: none; } .consumer { padding-left: 0; }
+      .hide-sm { display: none; } .ps-row { grid-template-columns: 60px 1fr 90px 40px; }
+      .canvas-wrap { height: 460px; } .fnode { min-width: 120px; font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+  </style>
+
+  <script>
+    const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement;
+    const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as HTMLElement[];
+    const t0 = performance.now();
+
+    // hero type-in
+    const typed = $(".typed"), hero = $(".hero");
+    const text = typed.dataset.text!;
+    let ti = 0;
+    const type = () => { typed.textContent = text.slice(0, ++ti); ti < text.length ? setTimeout(type, 45) : hero.classList.add("ready"); };
+    setTimeout(type, 300);
+    $(".lat").textContent = Math.max(1, Math.round(performance.now() - t0)) + "ms";
+
+    // reveal on view
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { threshold: 0.15 });
+    $$(".sec-h, .topic, .sys, .flux-stats, .editor, .ps, .end > *").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+
+    // rail packet follows scroll
+    const rail = $(".rail"), packet = $(".packet"), fill = $(".rail-fill"), label = $(".packet-label");
+    const hopEls = $$(".hop");
+    let forwarded = 0, lastHop = -1, moveT = 0;
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const p = max > 0 ? scrollY / max : 0;
+      packet.style.top = p * rail.clientHeight + "px";
+      fill.style.height = p * 100 + "%";
+      let cur = 0;
+      hopEls.forEach((h, i) => { const s = document.querySelector(h.dataset.hop!) as HTMLElement; if (s && s.getBoundingClientRect().top < innerHeight * 0.5) cur = i; });
+      hopEls.forEach((h, i) => h.classList.toggle("on", i <= cur));
+      if (cur !== lastHop) { if (lastHop >= 0) forwarded++; lastHop = cur; label.textContent = "→ " + hopEls[cur].textContent!.trim(); }
+      rail.classList.add("moving"); clearTimeout(moveT); moveT = window.setTimeout(() => rail.classList.remove("moving"), 900);
+    };
+    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+    // response stats
+    setInterval(() => { $(".rtt").textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s"; $(".pk").textContent = String(forwarded); }, 200);
+
+    // ---------- skills: wires + inspector viz ----------
+    const sys = $(".sys"), wires = $(".wires") as unknown as SVGSVGElement, colsEl = $(".cols");
+    const drawWires = (hotCol?: HTMLElement) => {
+      if (innerWidth <= 1000) return;
+      const base = sys.getBoundingClientRect();
+      const heads = $$(".col-h");
+      const pos = heads.map((h) => { const r = h.getBoundingClientRect(); return { x: r.left - base.left + 40, y: r.top - base.top + 8, col: h.parentElement! }; });
+      let d = "";
+      wires.innerHTML = "";
+      // connect each column header to its neighbours (like a service mesh)
+      for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
+        const a = pos[i], b = pos[j];
+        if (Math.abs(i - j) !== 1 && Math.abs(i - j) !== 3) continue;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const my = (a.y + b.y) / 2 - 20;
+        path.setAttribute("d", `M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}`);
+        if (hotCol && (a.col === hotCol || b.col === hotCol)) { path.classList.add("hot"); path.style.setProperty("--c", getComputedStyle(hotCol).getPropertyValue("--c")); }
+        wires.appendChild(path);
+      }
+      void d;
+    };
+    addEventListener("resize", () => drawWires());
+    document.fonts?.ready.then(() => drawWires());
+
+    const cv = $(".viz") as HTMLCanvasElement, ctx = cv.getContext("2d")!;
+    const W = cv.width, H = cv.height;
+    let viz = "stream", color = "#5ef0c0", tick = 0;
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    type P = { x: number; y: number; v: number; l: number };
+    let parts: P[] = [];
+    const reset = () => { parts = []; tick = 0; };
+
+    const draws: Record<string, () => void> = {
+      stream() { // partitions with flowing messages
+        for (let i = 0; i < 4; i++) { ctx.strokeStyle = "#1a2230"; ctx.strokeRect(20, 22 + i * 38, W - 80, 26); ctx.fillStyle = "#6b7688"; ctx.font = "11px JetBrains Mono"; ctx.fillText("p" + i, W - 50, 40 + i * 38); }
+        if (tick % 9 === 0) parts.push({ x: 20, y: 22 + ((Math.random() * 4) | 0) * 38, v: rnd(2, 4), l: 0 });
+        parts.forEach((p) => { p.x += p.v; ctx.fillStyle = color; ctx.globalAlpha = 0.85; ctx.fillRect(p.x, p.y + 6, 18, 14); });
+        ctx.globalAlpha = 1; parts = parts.filter((p) => p.x < W - 80);
+      },
+      table() { // rows streaming in
+        ctx.font = "11px JetBrains Mono";
+        if (tick % 14 === 0) parts.unshift({ x: 0, y: 0, v: (Math.random() * 99999) | 0, l: 1 });
+        parts = parts.slice(0, 7);
+        ctx.fillStyle = "#6b7688"; ctx.fillText("id      ts          symbol   pnl", 16, 20);
+        parts.forEach((p, i) => {
+          p.l = Math.max(0, p.l - 0.05);
+          ctx.fillStyle = i === 0 ? color : "#b9c2d0"; ctx.globalAlpha = 1 - i * 0.12;
+          ctx.fillText(`${String(p.v).padStart(5, "0")}   ${1765400000 + p.v}  ${["NIFTY", "TCS", "INFY", "HDFC"][p.v % 4].padEnd(7)}  ${((p.v % 200) - 100) / 10}`, 16, 42 + i * 20);
+        });
+        ctx.globalAlpha = 1;
+      },
+      cache() { // key grid, hits flash
+        const cols = 16, rows = 5, s = (W - 40) / cols;
+        if (!parts.length) for (let i = 0; i < cols * rows; i++) parts.push({ x: i % cols, y: (i / cols) | 0, v: 0, l: 0 });
+        if (tick % 3 === 0) { const p = parts[(Math.random() * parts.length) | 0]; p.l = 1; p.v = Math.random() < 0.85 ? 1 : 2; }
+        parts.forEach((p) => { p.l *= 0.94; ctx.fillStyle = p.v === 2 ? `rgba(255,122,182,${0.15 + p.l})` : `rgba(122,167,255,${0.08 + p.l})`; ctx.fillRect(20 + p.x * s, 20 + p.y * s * 0.9, s - 4, s * 0.9 - 4); });
+        ctx.fillStyle = "#6b7688"; ctx.font = "11px JetBrains Mono"; ctx.fillText("hit ■  miss ■  ~85% hit-rate", 20, H - 8);
+      },
+      pods() { // pods scaling with load
+        const load = (Math.sin(tick / 60) + 1) / 2, n = 2 + Math.round(load * 8);
+        for (let i = 0; i < 10; i++) {
+          const x = 24 + (i % 5) * 96, y = 30 + ((i / 5) | 0) * 62, on = i < n;
+          ctx.strokeStyle = on ? color : "#1a2230"; ctx.globalAlpha = on ? 1 : 0.5; ctx.strokeRect(x, y, 80, 46);
+          ctx.fillStyle = on ? color : "#6b7688"; ctx.font = "10px JetBrains Mono"; ctx.fillText(on ? "pod-" + i + " ●" : "pending", x + 8, y + 27);
+        }
+        ctx.globalAlpha = 1; ctx.fillStyle = "#6b7688"; ctx.fillText(`hpa · replicas ${n}/10 · cpu ${Math.round(load * 90 + 5)}%`, 24, H - 10);
+      },
+      code() { // typing code
+        const src = ["const route = trie.match(req.url);", "if (!route) return notFound();", "const out = await route.handler(ctx);", "return Response.json(out);"];
+        const shown = Math.floor(tick / 2), all = src.join("\n");
+        ctx.font = "12px JetBrains Mono"; ctx.fillStyle = color;
+        all.slice(0, shown % (all.length + 40)).split("\n").forEach((l, i) => ctx.fillText(l, 16, 34 + i * 24));
+      },
+      graph() { // agent graph with pulses
+        const ns = [[60, 90], [190, 40], [190, 140], [330, 90], [460, 90]], es = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]];
+        ctx.strokeStyle = "#2c3a50"; es.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(ns[a][0], ns[a][1]); ctx.lineTo(ns[b][0], ns[b][1]); ctx.stroke(); });
+        const e = es[Math.floor(tick / 30) % es.length], k = (tick % 30) / 30;
+        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(ns[e[0]][0] + (ns[e[1]][0] - ns[e[0]][0]) * k, ns[e[0]][1] + (ns[e[1]][1] - ns[e[0]][1]) * k, 5, 0, 7); ctx.fill();
+        ns.forEach(([x, y], i) => { ctx.fillStyle = "#0c1017"; ctx.strokeStyle = color; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = color; ctx.font = "10px JetBrains Mono"; ctx.fillText(["in", "llm", "tool", "mcp", "out"][i], x - 9, y + 32); });
+      },
+    };
+    const loop = () => { ctx.clearRect(0, 0, W, H); draws[viz](); tick++; requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+
+    const select = (n: HTMLElement) => {
+      $$(".node").forEach((x) => x.classList.remove("sel")); n.classList.add("sel");
+      const col = n.closest(".col") as HTMLElement;
+      color = getComputedStyle(col).getPropertyValue("--c").trim();
+      color = getComputedStyle(document.documentElement).getPropertyValue(color.replace(/var\(|\)/g, "")).trim() || color;
+      viz = n.dataset.viz!; reset();
+      $(".ins-name").textContent = n.dataset.name!; $(".ins-desc").textContent = n.dataset.desc!;
+      drawWires(col);
+    };
+    $$(".node").forEach((n) => { n.addEventListener("mouseenter", () => select(n)); n.addEventListener("click", () => select(n)); n.addEventListener("focus", () => select(n)); });
+    select($$(".node").find((n) => n.dataset.name === "Kafka")!);
+
+    // ---------- fluxify: draggable graph + compile ----------
+    const wrap = $(".canvas-wrap"), edgesSvg = $(".edges") as unknown as SVGSVGElement;
+    const links = [["req", "val"], ["req", "cache"], ["val", "db"], ["cache", "db"], ["db", "map"], ["map", "res"]];
+    const fn = (id: string) => $(`.fnode[data-id="${id}"]`, wrap);
+    const drawEdges = (live = new Set<string>()) => {
+      const b = wrap.getBoundingClientRect();
+      edgesSvg.innerHTML = links.map(([a, c]) => {
+        const A = fn(a).getBoundingClientRect(), C = fn(c).getBoundingClientRect();
+        const x1 = A.right - b.left, y1 = A.top + A.height / 2 - b.top, x2 = C.left - b.left, y2 = C.top + C.height / 2 - b.top, dx = Math.max(40, Math.abs(x2 - x1) / 2);
+        return `<path id="e-${a}-${c}" class="${live.has(a + c) ? "live" : ""}" d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}"/>`;
+      }).join("");
+    };
+    $$(".fnode", wrap).forEach((n) => {
+      n.addEventListener("pointerdown", (e) => {
+        n.setPointerCapture(e.pointerId);
+        const b = wrap.getBoundingClientRect(), ox = e.clientX - n.offsetLeft, oy = e.clientY - n.offsetTop;
+        const move = (ev: PointerEvent) => {
+          n.style.left = Math.min(Math.max(0, ev.clientX - ox), b.width - n.offsetWidth) + "px";
+          n.style.top = Math.min(Math.max(0, ev.clientY - oy), b.height - n.offsetHeight) + "px";
+          drawEdges();
+        };
+        n.addEventListener("pointermove", move);
+        n.addEventListener("pointerup", () => n.removeEventListener("pointermove", move), { once: true });
+      });
+    });
+    addEventListener("resize", () => drawEdges());
+    document.fonts?.ready.then(() => drawEdges());
+    drawEdges();
+
+    const compiled = `<span class="c">// compiled by fluxify · route GET /users/:id · env prod</span>
+<span class="kw">export default async function</span> <span class="f">handler</span>(ctx) {
+  <span class="kw">const</span> { id } = ctx.params;
+  <span class="kw">if</span> (!<span class="f">isUuid</span>(id)) <span class="kw">return</span> ctx.<span class="f">json</span>(400, { error: <span class="s">"invalid id"</span> });
+  <span class="kw">const</span> hit = <span class="kw">await</span> ctx.valkey.<span class="f">get</span>(<span class="s">\`user:\${id}\`</span>);
+  <span class="kw">const</span> row = hit ?? <span class="kw">await</span> ctx.pg.<span class="f">one</span>(<span class="s">"select * from users where id=$1"</span>, [id]);
+  <span class="kw">const</span> dto = { id: row.id, name: row.name, plan: row.plan };
+  <span class="kw">return</span> ctx.<span class="f">json</span>(200, dto);
+}`;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const codeEl = $(".code code"), btn = $(".compile") as HTMLButtonElement;
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      $$(".stage").forEach((s) => s.classList.remove("done")); $$(".t").forEach((t) => t.classList.remove("on")); $(".resp").textContent = "";
+      $$(".fnode", wrap).forEach((n) => n.classList.remove("lit"));
+      codeEl.innerHTML = "";
+      // walk graph
+      const order = [["req"], ["val", "cache"], ["db"], ["map"], ["res"]], live = new Set<string>();
+      for (const step of order) {
+        step.forEach((id) => { fn(id).classList.add("lit"); links.forEach(([a, c]) => c === id && live.add(a + c)); });
+        drawEdges(live); await sleep(280);
+      }
+      const stages = $$(".stage");
+      stages[0].classList.add("done"); await sleep(250);
+      stages[1].classList.add("done"); await sleep(250);
+      stages[2].classList.add("done");
+      const lines = compiled.split("\n");
+      for (let i = 1; i <= lines.length; i++) { codeEl.innerHTML = lines.slice(0, i).join("\n"); await sleep(70); }
+      for (let i = 3; i < 6; i++) { stages[i].classList.add("done"); await sleep(260); }
+      for (const t of $$(".t")) { t.classList.add("on"); await sleep(160); }
+      $(".resp").textContent = `HTTP/1.1 200 OK  · ${(Math.random() * 2 + 0.6).toFixed(2)}ms\n{ "id": "7f3c…", "name": "Ada", "plan": "pro" }`;
+      btn.disabled = false; btn.textContent = "↻ recompile";
+    });
+
+    // counters
+    const cio = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return; cio.unobserve(e.target);
+      const el = e.target as HTMLElement, end = +el.dataset.count!, st = performance.now();
+      const step = (now: number) => { const k = Math.min(1, (now - st) / 1400); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    $$("[data-count]").forEach((el) => cio.observe(el));
+
+    // ---------- command bar ----------
+    const dlg = $(".cmd") as HTMLDialogElement, inp = $("input", dlg) as HTMLInputElement, ul = $("ul", dlg);
+    const go = (h: string) => () => document.querySelector(h)?.scrollIntoView();
+    const open = (u: string) => () => window.open(u, "_blank", "noopener");
+    const cmds: [string, () => void][] = [
+      ["goto ingress", go("#top")], ["goto broker (career)", go("#broker")], ["goto services (skills)", go("#skills")],
+      ["goto fluxify", go("#fluxify")], ["goto workers (oss)", go("#workers")], ["goto response (contact)", go("#response")],
+      ["run compile", () => { go("#fluxify")(); setTimeout(() => btn.click(), 600); }],
+      ["open github", open("https://github.com/07prajwal2000")], ["open fluxify repo", open("https://github.com/fluxify-rest/Fluxify")],
+      ["open fluxify.rest", open("https://fluxify.rest")], ["open npm", open("https://www.npmjs.com/~07prajwal2000")],
+    ];
+    let act = 0, list = cmds;
+    const render = () => {
+      const q = inp.value.toLowerCase().trim();
+      list = cmds.filter(([n]) => n.includes(q)); act = Math.min(act, Math.max(0, list.length - 1));
+      ul.innerHTML = list.map(([n], i) => `<li class="${i === act ? "act" : ""}" data-i="${i}">› ${n}</li>`).join("") || `<li>command not found</li>`;
+    };
+    const run = (i: number) => { const c = list[i]; if (c) { dlg.close(); c[1](); } };
+    const openCmd = () => { inp.value = ""; act = 0; render(); dlg.showModal(); inp.focus(); };
+    $(".cmd-hint").addEventListener("click", openCmd);
+    addEventListener("keydown", (e) => {
+      if ((e.key === "/" || (e.key === "k" && (e.metaKey || e.ctrlKey))) && !dlg.open) { e.preventDefault(); openCmd(); }
+    });
+    inp.addEventListener("input", () => { act = 0; render(); });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { act = Math.min(act + 1, list.length - 1); render(); e.preventDefault(); }
+      if (e.key === "ArrowUp") { act = Math.max(act - 1, 0); render(); e.preventDefault(); }
+      if (e.key === "Enter") { e.preventDefault(); run(act); }
+    });
+    ul.addEventListener("click", (e) => { const li = (e.target as HTMLElement).closest("li"); if (li?.dataset.i) run(+li.dataset.i); });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  </script>
+</body>
+</html>

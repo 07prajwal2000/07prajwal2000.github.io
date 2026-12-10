@@ -1,4 +1,4 @@
-name: Build Next.js static site (Bun)
+name: Build Astro static site (Bun)
 
 on:
   push:
@@ -13,9 +13,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      HYGRAPH_URL: ${{ secrets.HYGRAPH_URL }}
-      HYGRAPH_API_KEY: ${{ secrets.HYGRAPH_API_KEY }}
 
     steps:
       - name: Checkout
@@ -38,7 +35,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: out
+          path: dist
 
   deploy:
     environment:
