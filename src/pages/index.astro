@@ -1,79 +1,13 @@
 ---
-const companies = [
-  { name: "SRS Associates", role: "Software Engineer", span: "2024 → now", p: 0 },
-  { name: "Information Services Group", role: "Software Engineer", span: "2022 → 2024", p: 1 },
-  { name: "Gritbyte Labs", role: "Intern", span: "2022", p: 2 },
-];
-
-// viz: stream | table | cache | pods | code | graph
-const groups = [
-  { id: "lang", label: "runtime", color: "var(--http)", items: [
-    ["TypeScript", "code", "My first language. Fluxify's compiler, workers and UI are all TS."],
-    ["C#", "code", ".NET services and single-binary CLIs (todo-cli)."],
-    ["Go", "code", "Daemons that ship as one binary: memory, trackd."],
-    ["Bun", "code", "Fluxify's HTTP layer: Bun.serve plus a custom trie router."],
-    ["Python", "code", "Data and AI glue."],
-  ]},
-  { id: "msg", label: "messaging", color: "var(--kafka)", items: [
-    ["Kafka", "stream", "Market-signal ingestion and orchestration layers."],
-    ["NATS JetStream", "stream", "Fluxify's compile events, plus per-environment KV artifact buckets."],
-    ["RabbitMQ / SQS", "stream", "Covered by streamer, the multi-broker desktop GUI I built."],
-    ["AWS SNS · EventBridge", "stream", "Event-driven notification pipelines."],
-  ]},
-  { id: "data", label: "storage", color: "var(--sql)", items: [
-    ["PostgreSQL", "table", "JSONB, materialised views, pgvector."],
-    ["ClickHouse", "table", "Realtime P/L and market analytics."],
-    ["Redis / Valkey", "cache", "Pub/sub, per-user keyspaces, bloom filters, distributed semaphores."],
-    ["BigQuery · Spark", "table", "Batch analytics at scale."],
-  ]},
-  { id: "infra", label: "infra", color: "var(--infra)", items: [
-    ["Kubernetes", "pods", "Self-hosted bare-metal clusters."],
-    ["Docker", "pods", "Every service, every environment."],
-    ["AWS", "pods", "S3, SES, SNS, EventBridge, and more."],
-    ["CI/CD", "pods", "Pipelines that ship on every merge."],
-  ]},
-  { id: "ai", label: "agents", color: "var(--ai)", items: [
-    ["MCP", "graph", "MCP servers embedded in Fluxify, streamer and memory."],
-    ["LangGraph", "graph", "Multi-step agent workflows."],
-    ["AI SDK · RAG", "graph", "AI stock-news agent on pgvector."],
-    ["Claude Code", "graph", "Daily driver for agentic development."],
-  ]},
-  { id: "web", label: "edge", color: "var(--web)", items: [
-    ["React", "code", "Dashboards, editors, consoles."],
-    ["GraphQL", "graph", "Realtime dashboard APIs."],
-    ["REST / HTTP", "stream", "I build the thing that builds REST APIs."],
-  ]},
-];
-
-const workers = [
-  { name: "memory", lang: "Go", d: "Local long-term memory for AI agents: CLI, MCP server and dashboard in one binary.", url: "https://github.com/07prajwal2000/memory" },
-  { name: "streamer", lang: "TypeScript", d: "Desktop GUI for Kafka, Redpanda, NATS, RabbitMQ and SQS, with an embedded MCP server.", url: "https://github.com/07prajwal2000/streamer" },
-  { name: "trackd", lang: "Go", d: "Local-first workspace for issues, notes, files and coding-agent handoffs.", url: "https://github.com/07prajwal2000/trackd" },
-  { name: "dsemaphore", lang: "TypeScript", d: "Distributed counting semaphore for Node, like SemaphoreSlim. Works with Redis and Valkey.", url: "https://github.com/07prajwal2000/dsemaphore" },
-  { name: "ViewMD", lang: "TypeScript", d: "Fast, bloat-free client-side Markdown viewer and editor.", url: "https://github.com/07prajwal2000/ViewMD" },
-  { name: "todo-cli", lang: "C#", d: "Single-binary todo CLI backed by a Google Sheet, with JSON output for agents.", url: "https://github.com/07prajwal2000/todo-cli" },
-  { name: "terrain-editor", lang: "JavaScript", d: "Open-world browser driving game in Three.js and Rapier, with a procedural city editor.", url: "https://github.com/07prajwal2000/terrain-editor" },
-];
-
+import Base from "../layouts/Base.astro";
+import { person, links, companies as cos, skillGroups as groups, projects, fluxify } from "../data/profile";
+const companies = cos.map((c, p) => ({ ...c, p }));
+const workers = projects.map((p) => ({ name: p.name, lang: p.lang, d: p.desc, url: p.url }));
 const hops = [
   ["ingress", "#top"], ["broker", "#broker"], ["services", "#skills"], ["fluxify", "#fluxify"], ["workers", "#workers"], ["response", "#response"],
 ];
 ---
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Prajwal Aradhya: backend & fullstack engineer</title>
-  <meta name="description" content="Backend and fullstack engineer. Distributed systems, event streaming, and Fluxify, a visual REST API platform." />
-  <link rel="icon" href="/favicon.ico" />
-  <link rel="canonical" href="https://07prajwal.github.io/" />
-  <meta name="theme-color" content="#07090d" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
-</head>
-<body>
+<Base>
   <!-- the wire: packet position = scroll progress -->
   <nav class="rail" aria-label="Sections">
     <div class="rail-line"><div class="rail-fill"></div></div>
@@ -89,7 +23,7 @@ const hops = [
       <div class="req mono">
         <div class="typed" data-text="GET /prajwal HTTP/2"></div>
         <div class="hdrs">
-          <span>host: <b>07prajwal2000.dev</b></span>
+          <span>host: <b>07prajwal2000.github.io</b></span>
           <span>accept: <b>application/engineer</b></span>
         </div>
       </div>
@@ -133,15 +67,15 @@ const hops = [
           {groups.map((g) => (
             <div class="col" data-g={g.id} style={`--c:${g.color}`}>
               <div class="col-h mono">{g.label}</div>
-              {g.items.map(([n, v, d]) => (
-                <button class="node" type="button" data-viz={v} data-desc={d} data-name={n}><span class="led"></span>{n}</button>
+              {g.items.map(({ name: n, desc: d }) => (
+                <button class="node" type="button" data-desc={d} data-name={n}><span class="led"></span>{n}</button>
               ))}
             </div>
           ))}
         </div>
         <aside class="inspect">
           <div class="mono dim ins-h">inspect › <b class="ins-name">Kafka</b></div>
-          <canvas class="viz" width="520" height="180"></canvas>
+          <canvas class="viz" width="520" height="180" aria-hidden="true"></canvas>
           <p class="ins-desc">Market-signal ingestion and orchestration layers.</p>
         </aside>
       </div>
@@ -232,7 +166,12 @@ const hops = [
       --serif: "Instrument Serif", serif; --mono: "JetBrains Mono", monospace; --sans: "Inter Tight", system-ui, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scrollbar-color: #2c3a50 var(--bg); scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(var(--http), var(--kafka), var(--sql), var(--ai)); border: 3px solid var(--bg); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { border-width: 2px; }
+    ::selection { background: var(--http); color: #111; }
     body {
       background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); overflow-x: hidden;
       background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
@@ -307,8 +246,8 @@ const hops = [
     .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--kafka); margin-right: 8px; box-shadow: 0 0 8px var(--kafka); animation: blink 1.4s infinite; }
 
     /* skills */
-    .sys { display: grid; grid-template-columns: 1fr 340px; gap: 28px; position: relative; }
-    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 28px; position: relative; z-index: 1; }
+    .sys { display: grid; grid-template-columns: 1fr 460px; gap: 28px; position: relative; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 18px; position: relative; z-index: 1; }
     .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
     .wires path { fill: none; stroke: var(--line); stroke-width: 1; }
     .wires path.hot { stroke: var(--c, var(--http)); stroke-dasharray: 4 6; animation: dash 0.8s linear infinite; opacity: .9; }
@@ -352,7 +291,8 @@ const hops = [
     .code .kw { color: var(--ai); } .code .s { color: var(--kafka); } .code .c { color: var(--dim); } .code .f { color: var(--sql); }
     .trie { padding: 18px; border-left: 1px solid var(--line); }
     .t { opacity: .2; transition: .3s; } .t.on { opacity: 1; color: var(--http); }
-    .resp { margin-top: 18px; color: var(--kafka); white-space: pre; font-size: 12px; }
+    .resp { margin-top: 18px; color: var(--kafka); white-space: pre-wrap; word-break: break-word; font-size: 12px; }
+    .trie { min-width: 0; overflow: hidden; } .code { min-width: 0; }
     .flux-links { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
 
     /* workers */
@@ -401,6 +341,7 @@ const hops = [
   </style>
 
   <script>
+    import { vizFor, W, H } from "../scripts/skill-viz";
     const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement;
     const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as HTMLElement[];
     const t0 = performance.now();
@@ -462,71 +403,18 @@ const hops = [
     document.fonts?.ready.then(() => drawWires());
 
     const cv = $(".viz") as HTMLCanvasElement, ctx = cv.getContext("2d")!;
-    const W = cv.width, H = cv.height;
-    let viz = "stream", color = "#5ef0c0", tick = 0;
-    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-    type P = { x: number; y: number; v: number; l: number };
-    let parts: P[] = [];
-    const reset = () => { parts = []; tick = 0; };
-
-    const draws: Record<string, () => void> = {
-      stream() { // partitions with flowing messages
-        for (let i = 0; i < 4; i++) { ctx.strokeStyle = "#1a2230"; ctx.strokeRect(20, 22 + i * 38, W - 80, 26); ctx.fillStyle = "#6b7688"; ctx.font = "11px JetBrains Mono"; ctx.fillText("p" + i, W - 50, 40 + i * 38); }
-        if (tick % 9 === 0) parts.push({ x: 20, y: 22 + ((Math.random() * 4) | 0) * 38, v: rnd(2, 4), l: 0 });
-        parts.forEach((p) => { p.x += p.v; ctx.fillStyle = color; ctx.globalAlpha = 0.85; ctx.fillRect(p.x, p.y + 6, 18, 14); });
-        ctx.globalAlpha = 1; parts = parts.filter((p) => p.x < W - 80);
-      },
-      table() { // rows streaming in
-        ctx.font = "11px JetBrains Mono";
-        if (tick % 14 === 0) parts.unshift({ x: 0, y: 0, v: (Math.random() * 99999) | 0, l: 1 });
-        parts = parts.slice(0, 7);
-        ctx.fillStyle = "#6b7688"; ctx.fillText("id      ts          symbol   pnl", 16, 20);
-        parts.forEach((p, i) => {
-          p.l = Math.max(0, p.l - 0.05);
-          ctx.fillStyle = i === 0 ? color : "#b9c2d0"; ctx.globalAlpha = 1 - i * 0.12;
-          ctx.fillText(`${String(p.v).padStart(5, "0")}   ${1765400000 + p.v}  ${["NIFTY", "TCS", "INFY", "HDFC"][p.v % 4].padEnd(7)}  ${((p.v % 200) - 100) / 10}`, 16, 42 + i * 20);
-        });
-        ctx.globalAlpha = 1;
-      },
-      cache() { // key grid, hits flash
-        const cols = 16, rows = 5, s = (W - 40) / cols;
-        if (!parts.length) for (let i = 0; i < cols * rows; i++) parts.push({ x: i % cols, y: (i / cols) | 0, v: 0, l: 0 });
-        if (tick % 3 === 0) { const p = parts[(Math.random() * parts.length) | 0]; p.l = 1; p.v = Math.random() < 0.85 ? 1 : 2; }
-        parts.forEach((p) => { p.l *= 0.94; ctx.fillStyle = p.v === 2 ? `rgba(255,122,182,${0.15 + p.l})` : `rgba(122,167,255,${0.08 + p.l})`; ctx.fillRect(20 + p.x * s, 20 + p.y * s * 0.9, s - 4, s * 0.9 - 4); });
-        ctx.fillStyle = "#6b7688"; ctx.font = "11px JetBrains Mono"; ctx.fillText("hit ■  miss ■  ~85% hit-rate", 20, H - 8);
-      },
-      pods() { // pods scaling with load
-        const load = (Math.sin(tick / 60) + 1) / 2, n = 2 + Math.round(load * 8);
-        for (let i = 0; i < 10; i++) {
-          const x = 24 + (i % 5) * 96, y = 30 + ((i / 5) | 0) * 62, on = i < n;
-          ctx.strokeStyle = on ? color : "#1a2230"; ctx.globalAlpha = on ? 1 : 0.5; ctx.strokeRect(x, y, 80, 46);
-          ctx.fillStyle = on ? color : "#6b7688"; ctx.font = "10px JetBrains Mono"; ctx.fillText(on ? "pod-" + i + " ●" : "pending", x + 8, y + 27);
-        }
-        ctx.globalAlpha = 1; ctx.fillStyle = "#6b7688"; ctx.fillText(`hpa · replicas ${n}/10 · cpu ${Math.round(load * 90 + 5)}%`, 24, H - 10);
-      },
-      code() { // typing code
-        const src = ["const route = trie.match(req.url);", "if (!route) return notFound();", "const out = await route.handler(ctx);", "return Response.json(out);"];
-        const shown = Math.floor(tick / 2), all = src.join("\n");
-        ctx.font = "12px JetBrains Mono"; ctx.fillStyle = color;
-        all.slice(0, shown % (all.length + 40)).split("\n").forEach((l, i) => ctx.fillText(l, 16, 34 + i * 24));
-      },
-      graph() { // agent graph with pulses
-        const ns = [[60, 90], [190, 40], [190, 140], [330, 90], [460, 90]], es = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]];
-        ctx.strokeStyle = "#2c3a50"; es.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(ns[a][0], ns[a][1]); ctx.lineTo(ns[b][0], ns[b][1]); ctx.stroke(); });
-        const e = es[Math.floor(tick / 30) % es.length], k = (tick % 30) / 30;
-        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(ns[e[0]][0] + (ns[e[1]][0] - ns[e[0]][0]) * k, ns[e[0]][1] + (ns[e[1]][1] - ns[e[0]][1]) * k, 5, 0, 7); ctx.fill();
-        ns.forEach(([x, y], i) => { ctx.fillStyle = "#0c1017"; ctx.strokeStyle = color; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = color; ctx.font = "10px JetBrains Mono"; ctx.fillText(["in", "llm", "tool", "mcp", "out"][i], x - 9, y + 32); });
-      },
-    };
-    const loop = () => { ctx.clearRect(0, 0, W, H); draws[viz](); tick++; requestAnimationFrame(loop); };
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+    let draw = vizFor("Kafka"), color = "#5ef0c0", state: any = {}, since = performance.now(), vizOn = true;
+    new IntersectionObserver(([e]) => (vizOn = e.isIntersecting)).observe(cv);
+    const loop = () => { if (vizOn) { ctx.clearRect(0, 0, W, H); draw(ctx, (performance.now() - since) / 1000, color, state); } requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
 
     const select = (n: HTMLElement) => {
       $$(".node").forEach((x) => x.classList.remove("sel")); n.classList.add("sel");
       const col = n.closest(".col") as HTMLElement;
       color = getComputedStyle(col).getPropertyValue("--c").trim();
-      color = getComputedStyle(document.documentElement).getPropertyValue(color.replace(/var\(|\)/g, "")).trim() || color;
-      viz = n.dataset.viz!; reset();
+      draw = vizFor(n.dataset.name!); state = {}; since = performance.now();
       $(".ins-name").textContent = n.dataset.name!; $(".ins-desc").textContent = n.dataset.desc!;
       drawWires(col);
     };
@@ -637,5 +525,4 @@ const hops = [
     ul.addEventListener("click", (e) => { const li = (e.target as HTMLElement).closest("li"); if (li?.dataset.i) run(+li.dataset.i); });
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   </script>
-</body>
-</html>
+</Base>

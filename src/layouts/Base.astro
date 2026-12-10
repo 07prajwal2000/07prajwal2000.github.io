@@ -1,0 +1,42 @@
+---
+import { person } from "../data/profile";
+interface Props { title?: string; path?: string }
+const { title = `${person.first} ${person.last}: ${person.title.toLowerCase()}`, path = "/" } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={person.description} />
+  <link rel="canonical" href={new URL(path, person.site).href} />
+  <meta name="theme-color" content="#07090d" />
+  <meta name="author" content={`${person.first} ${person.last}`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={new URL(path, person.site).href} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={person.description} />
+  <meta property="og:image" content={new URL("/og.png", person.site).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${person.first} ${person.last}, ${person.title.toLowerCase()}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={person.description} />
+  <meta name="twitter:image" content={new URL("/og.png", person.site).href} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org", "@type": "Person",
+    name: `${person.first} ${person.last}`, jobTitle: person.title, url: person.site,
+    sameAs: ["https://github.com/07prajwal2000", "https://www.npmjs.com/~07prajwal2000"],
+  })} />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <slot name="head" />
+</head>
+<body>
+  <slot />
+</body>
+</html>
